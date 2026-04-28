@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TRASKHUB v4.0 | Stark Industries Archive</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@400;700&family=Inter:wght@400;700;900&display=swap');
+        
+        :root {
+            --marvel-red: #ed1d24;
+            --stark-gold: #f0ad4e;
+            --dark-space: #020617;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--dark-space);
+            color: #f8fafc;
+            overflow-x: hidden;
+        }
+
+        .marvel-font {
+            font-family: 'Oswald', sans-serif;
+            text-transform: uppercase;
+        }
+
+        /* Tema UI - Stark Industries */
+        .stark-panel {
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+        }
+
+        .stark-panel::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 4px; height: 100%;
+            background: var(--marvel-red);
+        }
+
+        .stark-input {
+            background: rgba(2, 6, 23, 0.9);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            transition: all 0.3s;
+        }
+
+        .stark-input:focus {
+            border-color: var(--marvel-red);
+            box-shadow: 0 0 15px rgba(237, 29, 36, 0.4);
+            outline: none;
+        }
+
+        .btn-stark {
+            background: var(--marvel-red);
+            color: white;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: all 0.3s;
+            border: none;
+        }
+
+        .btn-stark:hover {
+            background: #b91c1c;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(237, 29, 36, 0.5);
+        }
+
+        .nav-link.active {
+            background: var(--marvel-red);
+            box-shadow: 0 0 20px rgba(237, 29, 36, 0.3);
+        }
+
+        .mission-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .mission-card:hover {
+            border-color: var(--marvel-red);
+            transform: scale(1.02);
+        }
+
+        .scanline {
+            width: 100%;
+            height: 2px;
+            background: rgba(237, 29, 36, 0.1);
+            position: fixed;
+            z-index: 1000;
+            pointer-events: none;
+            animation: moveScanline 8s linear infinite;
+        }
+
+        @keyframes moveScanline {
+            from { top: 0; }
+            to { top: 100%; }
+        }
+
+        @media (max-width: 1024px) {
+            #sidebar { transform: translateX(-100%); }
+            #sidebar.open { transform: translateX(0); }
+        }
+    </style>
+</head>
+<body class="antialiased">
+    <div class="scanline"></div>
+
+    <div id="app">
+        <!-- LAYAR LOGIN -->
+        <div id="login-screen" class="fixed inset-0 z-[200] flex items-center justify-center bg-slate-950">
+            <div class="w-full max-w-md p-10 z-10 text-center">
+                <div class="mb-12">
+                    <span class="bg-red-600 text-white px-6 py-2 text-4xl marvel-font font-bold tracking-tighter">TRASKHUB</span>
+                    <h1 class="text-slate-500 font-bold tracking-[0.4em] text-[10px] uppercase mt-4"></h1>
+                </div>
+                
+                <form id="login-form" class="space-y-6 text-left">
+                    <div>
+                        <label class="text-[10px] font-black text-red-500 uppercase tracking-widest mb-2 block"></label>
+                        <input type="text" id="username" required placeholder="Username" class="w-full p-4 stark-input">
+                    </div>
+                    <div>
+                        <label class="text-[10px] font-black text-red-500 uppercase tracking-widest mb-2 block"></label>
+                        <input type="password" id="password" required placeholder="Password" class="w-full p-4 stark-input">
+                    </div>
+                    <button type="submit" class="w-full py-5 btn-stark text-sm marvel-font">Login</button>
+                    <p id="login-error" class="hidden text-center text-red-500 text-[10px] font-black uppercase mt-4 animate-pulse">Akses Ditolak: Kode Salah</p>
+                </form>
+            </div>
+        </div>
+
+        <!-- ANTARMUKA UTAMA -->
+        <div id="main-interface" class="hidden min-h-screen flex">
+            <!-- SIDEBAR STARK -->
+            <aside id="sidebar" class="w-72 bg-slate-900 border-r border-white/5 flex flex-col fixed h-full z-50 transition-transform duration-300">
+                <div class="p-8 border-b border-white/5">
+                    <div class="flex flex-col">
+                        <h2 class="text-2xl font-bold marvel-font tracking-tighter text-white">TRASKHUB</h2>
+                        <p class="text-red-600 font-black text-[10px] tracking-[0.3em] uppercase">Protokol v4.0</p>
+                    </div>
+                </div>
+
+                <nav class="flex-1 px-4 py-8 space-y-2">
+                    <button onclick="showPage('overview')" id="nav-overview" class="nav-link active w-full flex items-center px-6 py-4 text-xs font-black uppercase tracking-widest transition-all">
+                        <i class="fas fa-terminal w-8"></i> Ringkasan
+                    </button>
+                    <button onclick="showPage('add')" id="nav-add" class="nav-link w-full flex items-center px-6 py-4 text-xs font-black uppercase tracking-widest transition-all">
+                        <i class="fas fa-plus-circle w-8"></i> Misi Baru
+                    </button>
+                    <button onclick="showPage('records')" id="nav-records" class="nav-link w-full flex items-center px-6 py-4 text-xs font-black uppercase tracking-widest transition-all">
+                        <i class="fas fa-database w-8"></i> Rekaman Misi
+                    </button>
+                </nav>
+
+                <div class="p-6 bg-black/40 border-t border-white/5">
+                    <div class="flex items-center space-x-4 mb-6">
+                        <div id="agent-icon" class="w-10 h-10 bg-blue-600 flex items-center justify-center font-black border-2 border-white/20"></div>
+                        <div>
+                            <p id="agent-name" class="text-[10px] font-black uppercase tracking-tighter text-white"></p>
+                            <p class="text-[8px] font-bold text-red-500 uppercase tracking-widest">Agen Otoritas</p>
+                        </div>
+                    </div>
+                    <button onclick="location.reload()" class="w-full py-3 bg-white/5 text-[9px] font-black uppercase tracking-widest hover:bg-red-600 transition-all text-white">Keluar Sesi</button>
+                </div>
+            </aside>
+
+            <!-- VIEWPORT UTAMA -->
+            <main class="flex-1 lg:ml-72 flex flex-col min-h-screen">
+                <header class="h-20 bg-slate-900/50 backdrop-blur-xl border-b border-white/10 px-10 flex items-center justify-between sticky top-0 z-40">
+                    <div class="flex items-center">
+                        <button onclick="document.getElementById('sidebar').classList.toggle('open')" class="lg:hidden mr-4 text-white"><i class="fas fa-bars"></i></button>
+                        <h1 id="view-title" class="text-xl font-bold marvel-font tracking-widest text-white">Ringkasan Sistem</h1>
+                    </div>
+                    <div class="flex items-center space-x-4 text-[9px] font-black uppercase">
+                        <span class="text-emerald-500"><i class="fas fa-check-double mr-2"></i> Sinkronisasi Arkib Aktif</span>
+                    </div>
+                </header>
+
+                <div class="p-10 max-w-7xl mx-auto w-full flex-1">
+                    
+                    <!-- RINGKASAN -->
+                    <section id="page-overview" class="space-y-10">
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <div class="stark-panel p-8">
+                                <p class="text-[10px] font-black text-slate-500 uppercase tracking-widest">Intel Tercatat</p>
+                                <h3 class="text-6xl font-black mt-2 marvel-font text-white" id="stat-total">0</h3>
+                            </div>
+                            <div class="stark-panel p-8" style="border-left-color: #10b981;">
+                                <p class="text-[10px] font-black text-slate-500 uppercase tracking-widest">Misi Selesai</p>
+                                <h3 class="text-6xl font-black mt-2 marvel-font text-emerald-500" id="stat-done">0</h3>
+                            </div>
+                            <div class="stark-panel p-8" style="border-left-color: #3b82f6;">
+                                <p class="text-[10px] font-black text-slate-500 uppercase tracking-widest">Aset Visual</p>
+                                <h3 class="text-6xl font-black mt-2 marvel-font text-blue-500" id="stat-visual">0</h3>
+                            </div>
+                        </div>
+
+                        <div class="bg-gradient-to-br from-red-900/20 to-slate-900 border border-white/5 p-12 relative overflow-hidden">
+                            <div class="relative z-10">
+                                <h2 class="text-4xl font-black marvel-font mb-4 text-white">Penyimpanan <span class="text-red-600">Permanen</span></h2>
+                                <p class="text-slate-400 text-xs font-bold uppercase tracking-widest leading-relaxed max-w-xl">Semua data misi yang diunggah disimpan di memori lokal browser. Rekaman misi Anda tetap tersedia meskipun Anda keluar dari aplikasi atau menutup tab ini.</p>
+                            </div>
+                            <i class="fas fa-shield-alt absolute -right-10 -bottom-10 text-[200px] text-white/5"></i>
+                        </div>
+                    </section>
+
+                    <!-- TAMBAH MISI -->
+                    <section id="page-add" class="hidden">
+                        <div class="stark-panel p-10 max-w-4xl mx-auto">
+                            <h2 class="text-2xl font-black marvel-font mb-8 border-b border-white/10 pb-6 text-white text-center md:text-left">Input Intelijen Misi</h2>
+                            
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+                                <div class="space-y-6">
+                                    <div>
+                                        <label class="text-[9px] font-black text-red-500 uppercase tracking-widest mb-2 block">Nama Objektif</label>
+                                        <input type="text" id="m-title" placeholder="cth: Operasi Shield" class="w-full p-4 stark-input text-sm">
+                                    </div>
+                                    <div>
+                                        <label class="text-[9px] font-black text-red-500 uppercase tracking-widest mb-2 block">Tenggat Taktikal</label>
+                                        <input type="date" id="m-date" class="w-full p-4 stark-input text-sm">
+                                    </div>
+                                    <div>
+                                        <label class="text-[9px] font-black text-red-500 uppercase tracking-widest mb-2 block">Ringkasan Misi</label>
+                                        <textarea id="m-desc" rows="4" placeholder="Detail intelijen..." class="w-full p-4 stark-input text-sm"></textarea>
+                                    </div>
+                                </div>
+                                <div class="space-y-6">
+                                    <label class="text-[9px] font-black text-red-500 uppercase tracking-widest mb-2 block">Bukti Visual (Foto)</label>
+                                    <div class="w-full h-56 border-2 border-dashed border-white/20 bg-black/40 flex items-center justify-center relative group overflow-hidden">
+                                        <!-- Area Klik untuk Pilih File -->
+                                        <div id="img-placeholder" class="text-center group-hover:scale-110 transition-transform cursor-pointer w-full h-full flex flex-col items-center justify-center" onclick="document.getElementById('m-file').click()">
+                                            <i class="fas fa-camera text-3xl text-white/20 mb-3"></i>
+                                            <p class="text-[8px] font-black text-slate-500 uppercase tracking-widest">Lampirkan Bukti Foto</p>
+                                        </div>
+                                        
+                                        <!-- Preview Foto -->
+                                        <img id="img-preview" class="hidden absolute inset-0 w-full h-full object-cover">
+                                        
+                                        <!-- Tombol Hapus/Ganti Foto (Overlay) -->
+                                        <div id="img-controls" class="hidden absolute top-0 right-0 p-2 z-10 flex space-x-2">
+                                            <button onclick="document.getElementById('m-file').click()" class="bg-blue-600 text-white w-8 h-8 flex items-center justify-center shadow-lg hover:bg-blue-500 transition-colors" title="Ganti Foto">
+                                                <i class="fas fa-sync-alt text-[10px]"></i>
+                                            </button>
+                                            <button onclick="removeImage()" class="bg-red-600 text-white w-8 h-8 flex items-center justify-center shadow-lg hover:bg-red-500 transition-colors" title="Hapus Foto">
+                                                <i class="fas fa-trash text-[10px]"></i>
+                                            </button>
+                                        </div>
+
+                                        <input type="file" id="m-file" class="hidden" accept="image/*" onchange="handleImage(this)">
+                                    </div>
+                                    <button onclick="commitMission()" class="w-full py-5 btn-stark marvel-font">Otorisasi & Simpan Misi</button>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- REKAMAN MISI -->
+                    <section id="page-records" class="hidden space-y-8">
+                        <div class="flex items-center justify-between border-b border-white/10 pb-6">
+                            <div>
+                                <h2 class="text-3xl font-black marvel-font tracking-widest text-white">Rekaman Misi</h2>
+                                <p class="text-[9px] font-bold text-slate-500 uppercase tracking-widest">Sejarah Operasional Terverifikasi</p>
+                            </div>
+                            <button onclick="purgeArchives()" id="purge-btn" class="hidden px-4 py-2 bg-red-900/20 text-red-500 border border-red-500/50 text-[9px] font-black uppercase tracking-widest hover:bg-red-600 hover:text-white transition-all">Bersihkan Arkib</button>
+                        </div>
+
+                        <div id="archives-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+                            <!-- Kartu Misi -->
+                        </div>
+
+                        <div id="archives-empty" class="hidden py-32 text-center border border-white/5 bg-white/5">
+                            <i class="fas fa-database text-4xl text-white/10 mb-4"></i>
+                            <p class="text-slate-500 text-[10px] font-black uppercase tracking-[0.3em]">Data Historis Tidak Ditemukan</p>
+                        </div>
+                    </section>
+                </div>
+            </main>
+        </div>
+
+        <!-- MODAL GAMBAR -->
+        <div id="img-modal" class="fixed inset-0 z-[500] hidden bg-black/95 flex items-center justify-center p-6" onclick="this.classList.add('hidden')">
+            <img id="modal-content" class="max-w-full max-h-full border-2 border-white/20 shadow-2xl">
+        </div>
+
+        <!-- NOTIFIKASI TOAST -->
+        <div id="toast" class="fixed bottom-10 left-1/2 -translate-x-1/2 z-[600] translate-y-32 transition-all duration-500 opacity-0">
+            <div class="bg-red-600 text-white px-8 py-4 flex items-center space-x-4 border border-white/20 shadow-2xl">
+                <i id="toast-icon" class="fas fa-check-circle"></i>
+                <span id="toast-text" class="text-[10px] font-black uppercase tracking-widest">Berhasil</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const DB_KEY = "TRASKHUB_PERSISTENT_v4";
+        const ADMIN_PWD = "admin123";
+        const ADMIN_ID = "admin";
+
+        let missions = [];
+        let currentUser = null;
+        let currentB64 = null;
+
+        document.getElementById('login-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const id = document.getElementById('username').value.trim();
+            const pw = document.getElementById('password').value;
+
+            if(pw !== ADMIN_PWD) {
+                document.getElementById('login-error').classList.remove('hidden');
+                return;
+            }
+
+            currentUser = { id, name: id.toUpperCase(), isAdmin: id.toLowerCase() === ADMIN_ID };
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('main-interface').classList.remove('hidden');
+            if(currentUser.isAdmin) document.getElementById('purge-btn').classList.remove('hidden');
+            initSystem();
+        });
+
+        function initSystem() {
+            document.getElementById('agent-icon').innerText = currentUser.name.charAt(0);
+            document.getElementById('agent-name').innerText = currentUser.name;
+            loadData();
+            refreshUI();
+            notify("Sistem Aktif. Selamat Datang, Ejen " + currentUser.name, "success");
+        }
+
+        function loadData() {
+            const raw = localStorage.getItem(DB_KEY);
+            if(raw) {
+                try { missions = JSON.parse(raw); } catch(e) { missions = []; }
+            }
+        }
+
+        function saveData() {
+            localStorage.setItem(DB_KEY, JSON.stringify(missions));
+        }
+
+        function commitMission() {
+            const title = document.getElementById('m-title').value.trim();
+            const date = document.getElementById('m-date').value;
+            const desc = document.getElementById('m-desc').value.trim();
+
+            if(!title || !date) return notify("Galat: Data Misi Belum Lengkap", "error");
+
+            const mission = {
+                id: Date.now(),
+                title,
+                date,
+                desc: desc || "Tidak ada detail tambahan.",
+                img: currentB64,
+                completed: false,
+                timestamp: new Date().toLocaleString('id-ID')
+            };
+
+            missions.unshift(mission);
+            saveData();
+            clearForm();
+            refreshUI();
+            notify("Misi Berhasil Diarsipkan", "success");
+            showPage('records');
+        }
+
+        function toggleMission(id) {
+            missions = missions.map(m => m.id === id ? {...m, completed: !m.completed} : m);
+            saveData();
+            refreshUI();
+            notify("Status Misi Diperbarui", "success");
+        }
+
+        function deleteMission(id) {
+            missions = missions.filter(m => m.id !== id);
+            saveData();
+            refreshUI();
+            notify("Rekaman Berhasil Dihapus", "success");
+        }
+
+        function purgeArchives() {
+            if(confirm("PERINGATAN: Hapus seluruh arkib secara permanen?")) {
+                missions = [];
+                saveData();
+                refreshUI();
+                notify("Pembersihan Sistem Selesai", "success");
+            }
+        }
+
+        function showPage(p) {
+            document.querySelectorAll('.nav-link').forEach(n => n.classList.remove('active'));
+            document.getElementById(`nav-${p}`).classList.add('active');
+            ['overview', 'add', 'records'].forEach(page => document.getElementById(`page-${page}`).classList.add('hidden'));
+            document.getElementById(`page-${p}`).classList.remove('hidden');
+            const titles = { overview: 'Ringkasan Sistem', add: 'Input Misi Baru', records: 'Rekaman Misi' };
+            document.getElementById('view-title').innerText = titles[p];
+            if(p === 'records') refreshUI();
+            if(window.innerWidth < 1024) document.getElementById('sidebar').classList.remove('open');
+        }
+
+        function handleImage(input) {
+            const file = input.files[0];
+            if(file) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    currentB64 = e.target.result;
+                    document.getElementById('img-preview').src = currentB64;
+                    document.getElementById('img-preview').classList.remove('hidden');
+                    document.getElementById('img-placeholder').classList.add('hidden');
+                    document.getElementById('img-controls').classList.remove('hidden');
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function removeImage() {
+            document.getElementById('m-file').value = "";
+            document.getElementById('img-preview').src = "";
+            document.getElementById('img-preview').classList.add('hidden');
+            document.getElementById('img-placeholder').classList.remove('hidden');
+            document.getElementById('img-controls').classList.add('hidden');
+            currentB64 = null;
+        }
+
+        function clearForm() {
+            document.getElementById('m-title').value = '';
+            document.getElementById('m-date').value = '';
+            document.getElementById('m-desc').value = '';
+            removeImage();
+        }
+
+        function refreshUI() {
+            document.getElementById('stat-total').innerText = missions.length;
+            document.getElementById('stat-done').innerText = missions.filter(m => m.completed).length;
+            document.getElementById('stat-visual').innerText = missions.filter(m => m.img).length;
+
+            const grid = document.getElementById('archives-grid');
+            const empty = document.getElementById('archives-empty');
+
+            if(missions.length === 0) {
+                grid.innerHTML = '';
+                empty.classList.remove('hidden');
+                return;
+            }
+
+            empty.classList.add('hidden');
+            grid.innerHTML = missions.map(m => `
+                <div class="stark-panel mission-card overflow-hidden bg-slate-900/40">
+                    <div class="h-40 bg-slate-800 relative group overflow-hidden">
+                        ${m.img ? `<img src="${m.img}" class="w-full h-full object-cover cursor-zoom-in" onclick="viewImage('${m.id}')">` : `<div class="w-full h-full flex items-center justify-center text-white/10"><i class="fas fa-file-alt text-3xl"></i></div>`}
+                        <div class="absolute top-0 right-0 p-2">
+                             <button onclick="deleteMission(${m.id})" class="w-8 h-8 bg-red-600 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                                <i class="fas fa-trash-alt text-[10px]"></i>
+                             </button>
+                        </div>
+                        <div class="absolute bottom-0 left-0 p-2 bg-black/60">
+                            <p class="text-[7px] font-black text-white uppercase tracking-widest">${m.timestamp}</p>
+                        </div>
+                    </div>
+                    <div class="p-5">
+                        <div class="flex justify-between items-start mb-3">
+                            <h4 class="text-xs font-black marvel-font tracking-wider text-white uppercase truncate pr-4">${m.title}</h4>
+                            <span class="text-[7px] font-black px-2 py-0.5 ${m.completed ? 'bg-emerald-500/20 text-emerald-500 border border-emerald-500/30' : 'bg-amber-500/20 text-amber-500 border border-amber-500/30'} uppercase">
+                                ${m.completed ? 'SELESAI' : 'PENDING'}
+                            </span>
+                        </div>
+                        <p class="text-[9px] text-slate-400 font-bold uppercase line-clamp-2 mb-6 leading-relaxed">${m.desc}</p>
+                        <div class="space-y-2">
+                            <div class="flex justify-between text-[8px] font-black uppercase tracking-widest border-b border-white/5 pb-2">
+                                <span class="text-slate-500">Tenggat</span>
+                                <span class="text-white">${m.date}</span>
+                            </div>
+                            <button onclick="toggleMission(${m.id})" class="w-full py-2 text-[8px] font-black uppercase tracking-widest transition-all ${m.completed ? 'bg-white/5 text-slate-400' : 'bg-white/10 text-white hover:bg-red-600'}">
+                                ${m.completed ? 'Buka Kembali' : 'Selesaikan Misi'}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function viewImage(id) {
+            const m = missions.find(x => x.id == id);
+            if(m && m.img) {
+                document.getElementById('modal-content').src = m.img;
+                document.getElementById('img-modal').classList.remove('hidden');
+            }
+        }
+
+        function notify(msg, type) {
+            const t = document.getElementById('toast');
+            const txt = document.getElementById('toast-text');
+            const icon = document.getElementById('toast-icon');
+            txt.innerText = msg;
+            icon.className = type === 'success' ? 'fas fa-check-circle' : 'fas fa-exclamation-triangle';
+            t.classList.remove('translate-y-32', 'opacity-0');
+            setTimeout(() => t.classList.add('translate-y-32', 'opacity-0'), 3000);
+        }
+    </script>
+</body>
+</html>
